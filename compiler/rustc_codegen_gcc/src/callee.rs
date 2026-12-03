@@ -131,10 +131,13 @@ pub fn get_fn<'gcc, 'tcx>(cx: &CodegenCx<'gcc, 'tcx>, instance: Instance<'tcx>) 
             } else {
                 // This is a non-generic function. It is hidden if:
                 // - it is instantiated in the local crate, and
-                //   - it is defined an upstream crate (non-local), or
+                //   - it is defined an upstream crate (non-local) and not reexported as main, or
                 //   - it is not reachable
                 cx.tcx.is_codegened_item(instance_def_id)
                     && (!instance_def_id.is_local()
+                        && tcx
+                            .entry_fn(())
+                            .is_none_or(|(main_def_id, _)| main_def_id != instance_def_id)
                         || !cx.tcx.is_reachable_non_generic(instance_def_id))
             };
             if is_hidden {
